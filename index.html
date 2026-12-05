@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FocusLife — Gestão financeira pessoal inteligente. Seu dinheiro. Seu controle. Seu futuro.">
+  <title>FocusLife — Gestão Financeira Pessoal</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" fill="none">
+              <rect width="44" height="44" rx="12" fill="url(#sb-bg)"/>
+              <circle cx="22" cy="22" r="14" stroke="#34D399" stroke-opacity="0.25" stroke-width="1.6"/>
+              <path d="M13 28L19.5 21.5L24 25L31.5 15.5" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M26.5 15.5H31.5V20.5" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="sb-bg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B3B2E"/>
+                  <stop offset="100%" stop-color="#145A45"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Focus<span>Life</span></div>
+            <p class="brand-slogan">Seu dinheiro. Seu controle. Seu futuro.</p>
+          </div>
+        </div>
+        <button id="btn-close-sidebar" class="icon-btn mobile-only" type="button" aria-label="Fechar menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" type="button" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="carteira">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          <span>Carteira</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="movimentacoes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+          <span>Movimentações</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="tetos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span>Tetos &amp; Semáforo</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="tesouraco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <span>Tesouraço</span>
+          <span id="nav-tesouraco-badge" class="nav-badge hidden">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="relatorios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Relatórios</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="demo-controls-box">
+          <div class="demo-controls-title">Dados de Demonstração</div>
+          <p class="demo-controls-desc">Teste a plataforma com registros marcados como <code>[DEMO]</code> e remova-os quando quiser.</p>
+          <div class="demo-controls-actions">
+            <button id="btn-load-demo" class="btn btn-sm btn-outline" type="button">Carregar demo</button>
+            <button id="btn-clear-demo" class="btn btn-sm btn-danger-outline hidden" type="button">Remover demo</button>
+          </div>
+        </div>
+
+        <button id="btn-theme-sidebar" class="theme-toggle-btn" type="button">
+          <span class="theme-icon-wrap" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span id="theme-label-sidebar">Modo escuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-open-sidebar" class="icon-btn mobile-only" type="button" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="topbar-title" class="page-title">Dashboard</h1>
+            <p id="topbar-subtitle" class="page-subtitle">Visão geral das suas finanças pessoais</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="month-picker-group" role="group" aria-label="Selecionar mês de referência">
+            <button id="btn-prev-month" class="icon-btn-sm" type="button" title="Mês anterior" aria-label="Mês anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <input id="global-month-input" type="month" aria-label="Mês de referência">
+            <button id="btn-next-month" class="icon-btn-sm" type="button" title="Próximo mês" aria-label="Próximo mês">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <button id="btn-theme-topbar" class="icon-btn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button id="btn-quick-transaction" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nova Movimentação</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Alert Banner -->
+      <div id="demo-banner" class="demo-banner hidden" role="status">
+        <div class="demo-banner-info">
+          <span class="badge badge-demo">DEMO ATIVO</span>
+          <span>Você está visualizando registros demonstrativos identificados com <code>[DEMO]</code>. Eles não se misturam aos seus lançamentos reais.</span>
+        </div>
+        <button id="btn-banner-clear-demo" class="btn btn-sm btn-danger-outline" type="button">Remover dados demo</button>
+      </div>
+
+      <main class="main-content">
+        <!-- ==================== DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view active" aria-labelledby="topbar-title">
+          <!-- KPI Grid -->
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Saldo Disponível</span>
+                <span class="kpi-icon kpi-icon-primary" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                </span>
+              </div>
+              <div id="kpi-saldo" class="kpi-value">R$ 0,00</div>
+              <div id="kpi-saldo-sub" class="kpi-meta">Saldo inicial + movimentações acumuladas</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Receitas do Mês</span>
+                <span class="kpi-icon kpi-icon-positive" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </span>
+              </div>
+              <div id="kpi-receitas" class="kpi-value text-positive">R$ 0,00</div>
+              <div id="kpi-receitas-sub" class="kpi-meta">0 entradas registradas</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Despesas do Mês</span>
+                <span class="kpi-icon kpi-icon-danger" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                </span>
+              </div>
+              <div id="kpi-despesas" class="kpi-value text-danger">R$ 0,00</div>
+              <div id="kpi-despesas-sub" class="kpi-meta">0 saídas registradas</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Resultado Financeiro</span>
+                <span class="kpi-icon kpi-icon-neutral" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+              </div>
+              <div id="kpi-resultado" class="kpi-value">R$ 0,00</div>
+              <div id="kpi-resultado-sub" class="kpi-meta">Receitas menos despesas do mês</div>
+            </article>
+          </div>
+
+          <!-- Dashboard Charts & Health -->
+          <div class="grid-2-asymmetric">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Receitas e Despesas</h2>
+                  <p class="card-subtitle">Comparativo dos últimos 6 meses até o período selecionado</p>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot dot-income"></span>Receitas</span>
+                  <span class="legend-item"><span class="legend-dot dot-expense"></span>Despesas</span>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="chart-dashboard-flow" height="250"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Saúde Financeira</h2>
+                  <p class="card-subtitle">Semáforo geral dos tetos mensais</p>
+                </div>
+                <span id="dash-health-badge" class="semaforo-pill semaforo-verde">VERDE</span>
+              </div>
+              <div id="dash-health-container" class="health-box"></div>
+            </article>
+          </div>
+
+          <!-- Ceilings Summary & Tesouraço Recommendations -->
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Resumo dos Tetos por Categoria</h2>
+                  <p class="card-subtitle">Consumo em relação aos limites definidos</p>
+                </div>
+                <button class="btn btn-sm btn-outline" type="button" data-nav-jump="tetos">Ajustar tetos</button>
+              </div>
+              <div id="dash-ceilings-list" class="ceilings-summary-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recomendações do Tesouraço</h2>
+                  <p class="card-subtitle">Inteligência financeira para proteger seu orçamento</p>
+                </div>
+                <button class="btn btn-sm btn-outline" type="button" data-nav-jump="tesouraco">Abrir Tesouraço</button>
+              </div>
+              <div id="dash-tesouraco-list" class="tesouraco-summary-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== CARTEIRA FINANCEIRA ==================== -->
+        <section id="view-carteira" class="view">
+          <div class="grid-2">
+            <!-- Initial Balance -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Saldo Inicial da Carteira</h2>
+                  <p class="card-subtitle">Base inicial antes das movimentações registradas</p>
+                </div>
+              </div>
+              <form id="form-initial-balance" class="form-stack" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="input-initial-balance">Valor inicial (R$)</label>
+                    <input id="input-initial-balance" type="text" inputmode="decimal" placeholder="Ex: 2500,00" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="input-initial-note">Observação (opcional)</label>
+                    <input id="input-initial-note" type="text" maxlength="60" placeholder="Ex: Conta corrente + reserva">
+                  </div>
+                </div>
+                <div id="initial-balance-error" class="form-error hidden"></div>
+                <div class="form-actions-between">
+                  <div class="wallet-breakdown">
+                    <span>Saldo atual calculado: <strong id="wallet-current-balance">R$ 0,00</strong></span>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Salvar saldo inicial</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Register Income Source -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Cadastrar Fonte de Renda</h2>
+                  <p class="card-subtitle">Salários, freelances, rendimentos e entradas recorrentes</p>
+                </div>
+              </div>
+              <form id="form-income-source" class="form-stack" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="source-name">Nome da fonte</label>
+                    <input id="source-name" type="text" maxlength="50" placeholder="Ex: Salário CLT" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="source-amount">Valor previsto (R$)</label>
+                    <input id="source-amount" type="text" inputmode="decimal" placeholder="Ex: 4500,00" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="source-category">Categoria</label>
+                    <select id="source-category" required>
+                      <option value="Salário">Salário</option>
+                      <option value="Freelance">Freelance</option>
+                      <option value="Investimentos">Investimentos</option>
+                      <option value="Aluguel">Aluguel</option>
+                      <option value="Outros">Outros</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="source-frequency">Frequência</label>
+                    <select id="source-frequency" required>
+                      <option value="Mensal">Mensal</option>
+                      <option value="Quinzenal">Quinzenal</option>
+                      <option value="Variável">Variável</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="income-source-error" class="form-error hidden"></div>
+                <div class="form-actions-end">
+                  <button class="btn btn-primary" type="submit">Adicionar fonte de renda</button>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <!-- Income Sources List & Monthly Incomes -->
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Fontes de Renda Cadastradas</h2>
+                  <p class="card-subtitle">Lance rapidamente uma receita no mês selecionado</p>
+                </div>
+                <span id="total-expected-income" class="badge badge-positive">Previsto: R$ 0,00</span>
+              </div>
+              <div id="income-sources-list" class="stack-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Receitas do Mês</h2>
+                  <p class="card-subtitle">Entradas efetivamente registradas no período</p>
+                </div>
+                <span id="wallet-month-income-total" class="badge badge-neutral">R$ 0,00</span>
+              </div>
+              <div id="wallet-incomes-list" class="stack-list"></div>
+            </article>
+          </div>
+
+          <!-- Balance Evolution -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Evolução do Saldo</h2>
+                <p class="card-subtitle">Progressão do saldo disponível ao longo das movimentações</p>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="chart-wallet-evolution" height="240"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== MOVIMENTAÇÕES ==================== -->
+        <section id="view-movimentacoes" class="view">
+          <div class="grid-mov-layout">
+            <!-- Transaction Form -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Registrar Movimentação</h2>
+                  <p class="card-subtitle">Entradas e saídas com validação e precisão em centavos</p>
+                </div>
+              </div>
+              <form id="form-transaction" class="form-stack" novalidate>
+                <div class="segmented-control" role="radiogroup" aria-label="Tipo de movimentação">
+                  <button type="button" class="seg-btn active" data-tx-type="saida">Saída (Despesa)</button>
+                  <button type="button" class="seg-btn" data-tx-type="entrada">Entrada (Receita)</button>
+                </div>
+                <input id="tx-type" type="hidden" value="saida">
+
+                <div class="form-group">
+                  <label for="tx-description">Descrição</label>
+                  <input id="tx-description" type="text" maxlength="80" placeholder="Ex: Supermercado do mês" required>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="tx-amount">Valor (R$)</label>
+                    <input id="tx-amount" type="text" inputmode="decimal" placeholder="Ex: 185,90" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="tx-date">Data</label>
+                    <input id="tx-date" type="date" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="tx-category">Categoria</label>
+                  <select id="tx-category" required></select>
+                </div>
+
+                <label class="checkbox-field">
+                  <input id="tx-recurring" type="checkbox">
+                  <span>Movimentação recorrente (ex: assinatura, mensalidade, salário fixo)</span>
+                </label>
+
+                <div id="tx-form-error" class="form-error hidden"></div>
+                <button class="btn btn-primary btn-block" type="submit">Registrar movimentação</button>
+              </form>
+            </article>
+
+            <!-- History & Filters -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Histórico de Movimentações</h2>
+                  <p id="tx-history-summary" class="card-subtitle">0 registros encontrados</p>
+                </div>
+              </div>
+
+              <div class="filters-bar">
+                <input id="filter-search" type="search" placeholder="Buscar descrição..." aria-label="Buscar por descrição">
+                <select id="filter-type" aria-label="Filtrar por tipo">
+                  <option value="all">Todos os tipos</option>
+                  <option value="entrada">Somente entradas</option>
+                  <option value="saida">Somente saídas</option>
+                </select>
+                <select id="filter-category" aria-label="Filtrar por categoria">
+                  <option value="all">Todas as categorias</option>
+                </select>
+                <select id="filter-period" aria-label="Filtrar por período">
+                  <option value="selected-month">Mês selecionado</option>
+                  <option value="all-months">Todos os meses</option>
+                </select>
+                <button id="btn-reset-filters" class="btn btn-sm btn-outline" type="button">Limpar filtros</button>
+              </div>
+
+              <div id="tx-filtered-totals" class="filtered-totals-bar"></div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Descrição</th>
+                      <th>Categoria</th>
+                      <th>Tipo</th>
+                      <th class="text-right">Valor</th>
+                      <th class="text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tx-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== TETOS DE GASTOS & SEMÁFORO ==================== -->
+        <section id="view-tetos" class="view">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Semáforo Financeiro Geral</h2>
+                <p class="card-subtitle">Monitoramento automático da utilização do orçamento mensal</p>
+              </div>
+              <span id="tetos-overall-badge" class="semaforo-pill semaforo-verde">VERDE</span>
+            </div>
+
+            <div id="tetos-overall-panel" class="overall-semaforo-panel"></div>
+
+            <div class="semaforo-legend">
+              <div class="legend-rule"><span class="dot-status status-verde"></span><strong>Verde:</strong> abaixo de 50%</div>
+              <div class="legend-rule"><span class="dot-status status-amarelo"></span><strong>Amarelo:</strong> 50% a 69,9%</div>
+              <div class="legend-rule"><span class="dot-status status-laranja"></span><strong>Laranja:</strong> 70% a 81,9%</div>
+              <div class="legend-rule"><span class="dot-status status-vermelho"></span><strong>Vermelho:</strong> 82% ou mais</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tetos Mensais por Categoria</h2>
+                <p class="card-subtitle">Edite os limites mensais e acompanhe o semáforo individual de cada categoria</p>
+              </div>
+              <span id="tetos-total-defined" class="badge badge-neutral">Total de tetos: R$ 0,00</span>
+            </div>
+            <div id="tetos-categories-grid" class="tetos-grid"></div>
+          </article>
+        </section>
+
+        <!-- ==================== TESOURAÇO ==================== -->
+        <section id="view-tesouraco" class="view">
+          <div id="tesouraco-status-banner" class="tesouraco-banner"></div>
+
+          <div class="tesouraco-guardrail-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span><strong>Controle total em suas mãos:</strong> o Tesouraço analisa e recomenda planos de economia, mas nunca cancela serviços, bloqueia compras ou movimenta dinheiro automaticamente.</span>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-label">Economia Potencial</div>
+              <div id="tes-kpi-potential" class="kpi-value text-positive">R$ 0,00</div>
+              <div class="kpi-meta">Estimativa mensal com recomendações</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-label">Categorias Críticas</div>
+              <div id="tes-kpi-critical" class="kpi-value">0</div>
+              <div class="kpi-meta">Em zona laranja, vermelha ou &ge; 100%</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-label">Recorrentes em Revisão</div>
+              <div id="tes-kpi-recurring" class="kpi-value">0</div>
+              <div class="kpi-meta">Gastos contínuos analisados</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-label">Ações Aprovadas</div>
+              <div id="tes-kpi-approved" class="kpi-value text-positive">0</div>
+              <div id="tes-kpi-approved-sub" class="kpi-meta">R$ 0,00/mês em economia aprovada</div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Plano de Contenção &amp; Recomendações</h2>
+                  <p class="card-subtitle">Aprove, aplique ou adie cada sugestão conforme sua prioridade</p>
+                </div>
+              </div>
+              <div id="tesouraco-recommendations-list" class="stack-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Gastos Recorrentes Identificados</h2>
+                  <p class="card-subtitle">Assinaturas e despesas repetidas com impacto anual</p>
+                </div>
+              </div>
+              <div id="tesouraco-recurring-list" class="stack-list"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Classificação das Despesas do Mês</h2>
+                <p class="card-subtitle">Gastos essenciais são preservados; despesas flexíveis em pressão recebem alerta</p>
+              </div>
+            </div>
+            <div id="tesouraco-classification-summary" class="classification-pills"></div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Despesa</th>
+                    <th>Categoria</th>
+                    <th>Classificação</th>
+                    <th>Motivo da Análise</th>
+                    <th class="text-right">Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="tesouraco-classification-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== RELATÓRIOS ==================== -->
+        <section id="view-relatorios" class="view">
+          <div class="reports-toolbar card">
+            <div>
+              <h2 class="card-title">Central de Relatórios Financeiros</h2>
+              <p class="card-subtitle">Histórico consolidado, evolução e impacto do Tesouraço</p>
+            </div>
+            <div class="reports-actions">
+              <button id="btn-export-csv" class="btn btn-outline" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Exportar CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Comparação Mensal</h2>
+                  <p class="card-subtitle">Receitas, despesas e resultado nos últimos 6 meses</p>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="chart-reports-monthly" height="260"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Gastos por Categoria (Mês)</h2>
+                  <p class="card-subtitle">Distribuição percentual das despesas no mês selecionado</p>
+                </div>
+              </div>
+              <div class="category-report-layout">
+                <div class="canvas-wrap-donut">
+                  <canvas id="chart-reports-categories" height="220"></canvas>
+                </div>
+                <div id="reports-categories-breakdown" class="stack-list"></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Evolução do Saldo Acumulado</h2>
+                <p class="card-subtitle">Trajetória financeira do seu patrimônio líquido movimentado</p>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="chart-reports-balance" height="230"></canvas>
+            </div>
+          </article>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Histórico Financeiro Mensal</h2>
+                  <p class="card-subtitle">Resumo mês a mês com taxa de poupança</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Mês</th>
+                      <th class="text-right">Receitas</th>
+                      <th class="text-right">Despesas</th>
+                      <th class="text-right">Resultado</th>
+                      <th class="text-right">Poupança</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-history-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Resultados do Tesouraço</h2>
+                  <p class="card-subtitle">Economia aprovada e aplicada pelo usuário</p>
+                </div>
+              </div>
+              <div id="reports-tesouraco-metrics" class="tes-report-metrics"></div>
+              <div id="reports-tesouraco-list" class="stack-list"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Transaction Modal -->
+  <div id="quick-tx-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+    <div class="modal-backdrop" data-close-modal="quick-tx-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-tx-title">Nova Movimentação Rápida</h2>
+        <button class="icon-btn" type="button" data-close-modal="quick-tx-modal" aria-label="Fechar modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="form-modal-transaction" class="form-stack" novalidate>
+        <div class="segmented-control" role="radiogroup" aria-label="Tipo de movimentação">
+          <button type="button" class="seg-btn active" data-modal-tx-type="saida">Saída (Despesa)</button>
+          <button type="button" class="seg-btn" data-modal-tx-type="entrada">Entrada (Receita)</button>
+        </div>
+        <input id="modal-tx-type" type="hidden" value="saida">
+
+        <div class="form-group">
+          <label for="modal-tx-description">Descrição</label>
+          <input id="modal-tx-description" type="text" maxlength="80" placeholder="Ex: Almoço, Uber, Salário..." required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-tx-amount">Valor (R$)</label>
+            <input id="modal-tx-amount" type="text" inputmode="decimal" placeholder="Ex: 45,90" required>
+          </div>
+          <div class="form-group">
+            <label for="modal-tx-date">Data</label>
+            <input id="modal-tx-date" type="date" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-tx-category">Categoria</label>
+          <select id="modal-tx-category" required></select>
+        </div>
+
+        <label class="checkbox-field">
+          <input id="modal-tx-recurring" type="checkbox">
+          <span>Movimentação recorrente</span>
+        </label>
+
+        <div id="modal-tx-error" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="quick-tx-modal">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Salvar movimentação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (ordered by dependency) -->
+  <script src="storage.js" defer></script>
+  <script src="financeiro.js" defer></script>
+  <script src="semaforo.js" defer></script>
+  <script src="tesouraco.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
