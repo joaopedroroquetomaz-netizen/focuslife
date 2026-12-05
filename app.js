@@ -998,3 +998,335 @@
       category: category,
       date: date,
       recurring: recurring
+    });
+
+    if (!validation.valid) {
+      showFormError(opts.errorId, validation.errors[0]);
+      return false;
+    }
+
+    showFormError(opts.errorId, '');
+    appState.transactions.push(validation.data);
+    appState = Storage.saveState(appState);
+
+    // Sincroniza mês selecionado caso usuário lance em outro mês
+    selectedMonth = validation.data.date.slice(0, 7);
+    $('global-month-input').value = selectedMonth;
+
+    $(opts.descId).value = '';
+    $(opts.amountId).value = '';
+    $(opts.recId).checked = false;
+
+    showToast('Movimentação registrada com sucesso!');
+    renderAll();
+    return true;
+  }
+
+  function bindEvents() {
+    // Navegação
+    document.querySelectorAll('.nav-item[data-view]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchView(btn.getAttribute('data-view'));
+      });
+    });
+
+    document.querySelectorAll('[data-nav-jump]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchView(btn.getAttribute('data-nav-jump'));
+      });
+    });
+
+    $('btn-open-sidebar').addEventListener('click', openMobileSidebar);
+    $('btn-close-sidebar').addEventListener('click', closeMobileSidebar);
+    $('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+    // Tema
+    $('btn-theme-sidebar').addEventListener('click', toggleTheme);
+    $('btn-theme-topbar').addEventListener('click', toggleTheme);
+
+    // Mês global
+    var monthInput = $('global-month-input');
+    monthInput.value = selectedMonth;
+    monthInput.addEventListener('change', function () {
+      if (/^\d{4}-\d{2}$/.test(monthInput.value)) {
+        selectedMonth = monthInput.value;
+        $('tx-date').value = getDefaultDateForSelectedMonth();
+        renderAll();
+      }
+    });
+
+    $('btn-prev-month').addEventListener('click', function () {
+      selectedMonth = Fin.shiftMonthKey(selectedMonth, -1);
+      monthInput.value = selectedMonth;
+      $('tx-date').value = getDefaultDateForSelectedMonth();
+      renderAll();
+    });
+
+    $('btn-next-month').addEventListener('click', function () {
+      selectedMonth = Fin.shiftMonthKey(selectedMonth, 1);
+      monthInput.value = selectedMonth;
+      $('tx-date').value = getDefaultDateForSelectedMonth();
+      renderAll();
+    });
+
+    // Demo controls
+    $('btn-load-demo').addEventListener('click', function () {
+      appState = Storage.loadDemoData(appState, selectedMonth);
+      showToast('Dados demonstrativos [DEMO] carregados.');
+      renderAll();
+    });
+
+    function clearDemoHandler() {
+      appState = Storage.removeDemoData(appState);
+      showToast('Todos os dados demonstrativos foram removidos.');
+      renderAll();
+    }
+    $('btn-clear-demo').addEventListener('click', clearDemoHandler);
+    $('btn-banner-clear-demo').addEventListener('click', clearDemoHandler);
+
+    // Quick Modal
+    $('btn-quick-transaction').addEventListener('click', openQuickModal);
+    document.querySelectorAll('[data-close-modal]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        closeModal(el.getAttribute('data-close-modal'));
+      });
+    });
+
+    document.querySelectorAll('[data-modal-tx-type]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-modal-tx-type');
+        $('modal-tx-type').value = t;
+        document.querySelectorAll('[data-modal-tx-type]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        populateCategorySelect($('modal-tx-category'), t);
+      });
+    });
+
+    $('form-modal-transaction').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ok = handleTransactionSubmit({
+        typeId: 'modal-tx-type',
+        descId: 'modal-tx-description',
+        amountId: 'modal-tx-amount',
+        catId: 'modal-tx-category',
+        dateId: 'modal-tx-date',
+        recId: 'modal-tx-recurring',
+        errorId: 'modal-tx-error'
+      });
+      if (ok) closeModal('quick-tx-modal');
+    });
+
+    // Formulário Movimentações
+    document.querySelectorAll('[data-tx-type]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-tx-type');
+        $('tx-type').value = t;
+        document.querySelectorAll('[data-tx-type]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        populateCategorySelect($('tx-category'), t);
+      });
+    });
+
+    $('form-transaction').addEventListener('submit', function (e) {
+      e.preventDefault();
+      handleTransactionSubmit({
+        typeId: 'tx-type',
+        descId: 'tx-description',
+        amountId: 'tx-amount',
+        catId: 'tx-category',
+        dateId: 'tx-date',
+        recId: 'tx-recurring',
+        errorId: 'tx-form-error'
+      });
+    });
+
+    // Filtros de movimentações
+    ['filter-search', 'filter-type', 'filter-category', 'filter-period'].forEach(function (id) {
+      $(id).addEventListener('input', renderTransactions);
+      $(id).addEventListener('change', renderTransactions);
+    });
+
+    $('btn-reset-filters').addEventListener('click', function () {
+      $('filter-search').value = '';
+      $('filter-type').value = 'all';
+      $('filter-category').value = 'all';
+      $('filter-period').value = 'selected-month';
+      renderTransactions();
+    });
+
+    // Excluir movimentação (delegação)
+    $('tx-table-body').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-delete-tx]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-delete-tx');
+      appState.transactions = appState.transactions.filter(function (tx) { return tx.id !== id; });
+      appState = Storage.saveState(appState);
+      showToast('Movimentação excluída.');
+      renderAll();
+    });
+
+    // Carteira: Saldo inicial
+    $('form-initial-balance').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cents = Fin.parseCurrencyToCents($('input-initial-balance').value, { allowZero: true, allowNegative: true });
+      if (cents === null) {
+        showFormError('initial-balance-error', 'Informe um valor monetário válido (ex: 1500,00 ou 0,00).');
+        return;
+      }
+      showFormError('initial-balance-error', '');
+      appState.wallet.initialBalanceCents = cents;
+      appState.wallet.initialBalanceNote = $('input-initial-note').value.trim().slice(0, 60);
+      appState.wallet.initialBalanceIsDemo = false;
+      appState.wallet.initialBalanceBackupCents = null;
+      appState = Storage.saveState(appState);
+      showToast('Saldo inicial atualizado!');
+      renderAll();
+    });
+
+    // Carteira: Fontes de renda
+    $('form-income-source').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var validation = Fin.validateIncomeSourceInput({
+        name: $('source-name').value,
+        amountRaw: $('source-amount').value,
+        category: $('source-category').value,
+        frequency: $('source-frequency').value
+      });
+
+      if (!validation.valid) {
+        showFormError('income-source-error', validation.errors[0]);
+        return;
+      }
+
+      showFormError('income-source-error', '');
+      appState.wallet.incomeSources.push(validation.data);
+      appState = Storage.saveState(appState);
+      $('source-name').value = '';
+      $('source-amount').value = '';
+      showToast('Fonte de renda adicionada!');
+      renderAll();
+    });
+
+    // Ações nas fontes de renda (lançar no mês / excluir)
+    $('income-sources-list').addEventListener('click', function (e) {
+      var launchBtn = e.target.closest('[data-launch-source]');
+      if (launchBtn) {
+        var srcId = launchBtn.getAttribute('data-launch-source');
+        var src = appState.wallet.incomeSources.find(function (s) { return s.id === srcId; });
+        if (!src) return;
+        appState.transactions.push({
+          id: Fin.generateId('tx'),
+          type: 'entrada',
+          description: src.name,
+          amountCents: src.amountCents,
+          category: src.category,
+          date: getDefaultDateForSelectedMonth(),
+          recurring: src.frequency === 'Mensal',
+          isDemo: false,
+          createdAt: new Date().toISOString()
+        });
+        appState = Storage.saveState(appState);
+        showToast('Receita "' + src.name + '" lançada em ' + Fin.formatMonthLabel(selectedMonth) + '!');
+        renderAll();
+        return;
+      }
+
+      var delBtn = e.target.closest('[data-delete-source]');
+      if (delBtn) {
+        var delId = delBtn.getAttribute('data-delete-source');
+        appState.wallet.incomeSources = appState.wallet.incomeSources.filter(function (s) { return s.id !== delId; });
+        appState = Storage.saveState(appState);
+        showToast('Fonte de renda removida.');
+        renderAll();
+      }
+    });
+
+    // Tetos editáveis
+    $('tetos-categories-grid').addEventListener('submit', function (e) {
+      var form = e.target.closest('[data-ceiling-cat]');
+      if (!form) return;
+      e.preventDefault();
+      var cat = form.getAttribute('data-ceiling-cat');
+      var input = form.querySelector('input');
+      var cents = Fin.parseCurrencyToCents(input.value, { allowZero: true, allowNegative: false });
+      if (cents === null) {
+        showToast('Valor inválido para o teto de ' + cat + '. Use números positivos ou 0.', 'error');
+        return;
+      }
+      appState.ceilings[cat] = cents;
+      appState = Storage.saveState(appState);
+      showToast('Teto de ' + cat + ' atualizado para ' + Fin.formatCents(cents) + '.');
+      renderAll();
+    });
+
+    // Decisões do Tesouraço (aprovar / aplicar / ignorar) — delegação no documento
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-rec-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-rec-action');
+      var key = btn.getAttribute('data-rec-key');
+      var analysis = Tes.analyze(appState, selectedMonth, { Financeiro: Fin, Semaforo: Sem });
+      var targetRec = analysis.recommendations.find(function (r) { return r.key === key; });
+
+      appState.tesouracoDecisions[key] = {
+        status: action,
+        title: targetRec ? targetRec.title : 'Recomendação',
+        category: targetRec ? targetRec.category : '',
+        estimatedSavingsCents: targetRec ? targetRec.estimatedSavingsCents : 0,
+        updatedAt: new Date().toISOString()
+      };
+      appState = Storage.saveState(appState);
+
+      var msgMap = {
+        aprovada: 'Recomendação aprovada no seu plano!',
+        aplicada: 'Economia registrada como aplicada!',
+        rejeitada: 'Recomendação ignorada para este mês.',
+        pendente: 'Recomendação reaberta para análise.'
+      };
+      showToast(msgMap[action] || 'Decisão salva.');
+      renderAll();
+    });
+
+    // Exportar CSV
+    $('btn-export-csv').addEventListener('click', function () {
+      var txs = Fin.filterTransactions(appState.transactions, { period: 'all-months' });
+      if (txs.length === 0) {
+        showToast('Não há movimentações para exportar.', 'warning');
+        return;
+      }
+      var csv = Fin.exportTransactionsCSV(txs);
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'focuslife_movimentacoes_' + selectedMonth + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo CSV exportado!');
+    });
+
+    // Redesenho responsivo dos gráficos
+    var resizeTimer = null;
+    global.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderChartsForActiveView, 120);
+    });
+  }
+
+  function init() {
+    appState = Storage.loadState();
+    applyTheme(appState.theme);
+    populateCategorySelect($('tx-category'), 'saida');
+    populateCategorySelect($('modal-tx-category'), 'saida');
+    populateFilterCategories();
+    $('tx-date').value = getDefaultDateForSelectedMonth();
+    bindEvents();
+    renderAll();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})(window);
