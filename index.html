@@ -72,6 +72,12 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Relatórios</span>
         </button>
+
+        <button class="nav-item" type="button" data-view="metas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+          <span>Metas</span>
+          <span id="nav-metas-badge" class="nav-badge hidden">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -663,6 +669,72 @@
             </article>
           </div>
         </section>
+
+        <!-- ==================== METAS (PROJETO FOCO) ==================== -->
+        <section id="view-metas" class="view">
+          <div class="goals-toolbar card">
+            <div>
+              <h2 class="card-title">Metas Financeiras</h2>
+              <p class="card-subtitle">Crie objetivos simultâneos, acompanhe o progresso e prepare o Modo Foco</p>
+            </div>
+            <div class="goals-toolbar-actions">
+              <button id="btn-new-goal" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Criar Meta</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="goals-focus-banner" class="goals-focus-banner hidden" role="status"></div>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Metas Cadastradas</span>
+                <span class="kpi-icon kpi-icon-primary" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+                </span>
+              </div>
+              <div id="goals-kpi-total" class="kpi-value">0</div>
+              <div id="goals-kpi-total-sub" class="kpi-meta">0 ativa(s) &bull; 0 concluída(s)</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Valor Alvo Total</span>
+                <span class="kpi-icon kpi-icon-neutral" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+              </div>
+              <div id="goals-kpi-target" class="kpi-value">R$ 0,00</div>
+              <div class="kpi-meta">Soma dos objetivos cadastrados</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Economizado</span>
+                <span class="kpi-icon kpi-icon-positive" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </span>
+              </div>
+              <div id="goals-kpi-saved" class="kpi-value text-positive">R$ 0,00</div>
+              <div id="goals-kpi-saved-sub" class="kpi-meta">0,0% do total alcançado</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Falta Economizar</span>
+                <span class="kpi-icon kpi-icon-neutral" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </span>
+              </div>
+              <div id="goals-kpi-remaining" class="kpi-value">R$ 0,00</div>
+              <div class="kpi-meta">Restante combinado das metas</div>
+            </article>
+          </div>
+
+          <div id="goals-grid" class="goals-grid"></div>
+        </section>
       </main>
     </div>
   </div>
@@ -719,6 +791,74 @@
     </div>
   </div>
 
+  <!-- Goal Create / Edit Modal -->
+  <div id="goal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+    <div class="modal-backdrop" data-close-modal="goal-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-goal-title">Nova Meta Financeira</h2>
+        <button class="icon-btn" type="button" data-close-modal="goal-modal" aria-label="Fechar modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="form-goal" class="form-stack" novalidate>
+        <input id="goal-edit-id" type="hidden" value="">
+
+        <div class="form-group">
+          <label for="goal-title">Nome da meta</label>
+          <input id="goal-title" type="text" maxlength="70" placeholder="Ex: Reserva de Emergência" required>
+        </div>
+
+        <div class="form-group">
+          <label for="goal-description">Descrição (opcional)</label>
+          <textarea id="goal-description" rows="2" maxlength="240" placeholder="Ex: Cobrir 6 meses de despesas essenciais"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="goal-target-amount">Valor alvo (R$)</label>
+            <input id="goal-target-amount" type="text" inputmode="decimal" placeholder="Ex: 10000,00" required>
+          </div>
+          <div class="form-group">
+            <label for="goal-saved-amount">Valor já economizado (R$)</label>
+            <input id="goal-saved-amount" type="text" inputmode="decimal" placeholder="Ex: 1500,00" value="0,00">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="goal-deadline">Prazo obrigatório</label>
+            <input id="goal-deadline" type="date" required>
+          </div>
+          <div class="form-group">
+            <label for="goal-priority">Prioridade</label>
+            <select id="goal-priority" required>
+              <option value="low">Baixa</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">Alta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="goal-status">Status</label>
+          <select id="goal-status" required>
+            <option value="planned">Planejada</option>
+            <option value="active">Ativa</option>
+            <option value="paused">Pausada</option>
+            <option value="completed">Concluída</option>
+          </select>
+        </div>
+
+        <div id="goal-form-error" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="goal-modal">Cancelar</button>
+          <button id="btn-submit-goal" class="btn btn-primary" type="submit">Salvar meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
@@ -727,6 +867,7 @@
   <script src="financeiro.js" defer></script>
   <script src="semaforo.js" defer></script>
   <script src="tesouraco.js" defer></script>
+  <script src="metas.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
