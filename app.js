@@ -9,6 +9,7 @@
   var Fin = global.FocusLife.Financeiro;
   var Sem = global.FocusLife.Semaforo;
   var Tes = global.FocusLife.Tesouraco;
+  var Metas = global.FocusLife.Metas;
 
   var VIEW_META = {
     dashboard: { title: 'Dashboard', subtitle: 'Visão geral das suas finanças pessoais' },
@@ -16,7 +17,8 @@
     movimentacoes: { title: 'Movimentações', subtitle: 'Registre entradas, saídas e consulte o histórico' },
     tetos: { title: 'Tetos de Gastos & Semáforo', subtitle: 'Defina limites mensais e acompanhe os alertas automáticos' },
     tesouraco: { title: 'Tesouraço — Inteligência Financeira', subtitle: 'Análise de contenção, recorrências e economia com sua aprovação' },
-    relatorios: { title: 'Relatórios', subtitle: 'Comparação mensal, distribuição por categoria e resultados' }
+    relatorios: { title: 'Relatórios', subtitle: 'Comparação mensal, distribuição por categoria e resultados' },
+    metas: { title: 'Metas (Projeto Foco)', subtitle: 'Planeje múltiplos objetivos financeiros e prepare o Modo Foco' }
   };
 
   var CHART_COLORS = [
@@ -164,6 +166,38 @@
   function closeModal(modalId) {
     var modal = $(modalId);
     if (modal) modal.classList.add('hidden');
+  }
+
+  function openGoalModal(goal) {
+    var modal = $('goal-modal');
+    if (!modal) return;
+    showFormError('goal-form-error', '');
+    $('goal-deadline').setAttribute('min', Fin.getTodayDateString());
+
+    if (goal) {
+      $('modal-goal-title').textContent = 'Editar Meta Financeira';
+      $('goal-edit-id').value = goal.id;
+      $('goal-title').value = goal.title;
+      $('goal-description').value = goal.description || '';
+      $('goal-target-amount').value = Fin.formatCentsInput(goal.targetAmountCents);
+      $('goal-saved-amount').value = Fin.formatCentsInput(goal.savedAmountCents);
+      $('goal-deadline').value = goal.deadline;
+      $('goal-priority').value = goal.priority || 'normal';
+      $('goal-status').value = goal.status || 'planned';
+    } else {
+      $('modal-goal-title').textContent = 'Nova Meta Financeira';
+      $('goal-edit-id').value = '';
+      $('goal-title').value = '';
+      $('goal-description').value = '';
+      $('goal-target-amount').value = '';
+      $('goal-saved-amount').value = '0,00';
+      $('goal-deadline').value = '';
+      $('goal-priority').value = 'normal';
+      $('goal-status').value = 'planned';
+    }
+
+    modal.classList.remove('hidden');
+    setTimeout(function () { $('goal-title').focus(); }, 40);
   }
 
   function getDefaultDateForSelectedMonth() {
@@ -680,6 +714,102 @@
     }
   }
 
+  function renderGoals() {
+    var overview = Metas.getGoalsOverview(appState, { Financeiro: Fin });
+
+    $('goals-kpi-total').textContent = String(overview.totalCount);
+    $('goals-kpi-total-sub').textContent = overview.activeCount + ' ativa(s) • ' + overview.completedCount + ' concluída(s)';
+    $('goals-kpi-target').textContent = Fin.formatCents(overview.totalTargetCents);
+    $('goals-kpi-saved').textContent = Fin.formatCents(overview.totalSavedCents);
+    $('goals-kpi-saved-sub').textContent = overview.overallPercentage.toFixed(1).replace('.', ',') + '% do total alcançado';
+    $('goals-kpi-remaining').textContent = Fin.formatCents(overview.totalRemainingCents);
+
+    var focusBanner = $('goals-focus-banner');
+    if (overview.activeFocusGoal) {
+      var statusLabel = overview.focusPlanStatus === 'active' ? 'Ativo' : 'Rascunho';
+      focusBanner.innerHTML =
+        '<div>' +
+          '<strong>Modo Foco selecionado:</strong> ' + Fin.escapeHtml(overview.activeFocusGoal.title) +
+          ' <span class="badge badge-positive">' + statusLabel + '</span>' +
+        '</div>' +
+        '<span class="text-muted">Os tetos propostos serão gerados e submetidos à sua aprovação na próxima fase.</span>';
+      focusBanner.classList.remove('hidden');
+    } else {
+      focusBanner.classList.add('hidden');
+      focusBanner.innerHTML = '';
+    }
+
+    var grid = $('goals-grid');
+    if (overview.items.length === 0) {
+      grid.innerHTML =
+        '<div class="empty-state" style="grid-column:1/-1">' +
+          '<strong>Nenhuma meta cadastrada ainda.</strong><br>' +
+          'Clique em <strong>Criar Meta</strong> para definir seu primeiro objetivo financeiro.' +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = overview.items.map(function (item) {
+      var g = item.goal;
+      var p = item.progress;
+      var prioMeta = Metas.PRIORITY_META[g.priority] || Metas.PRIORITY_META.normal;
+      var statusMeta = Metas.STATUS_META[g.status] || Metas.STATUS_META.planned;
+      var focusBtnHtml = item.isFocusActive
+        ? '<button class="btn btn-sm btn-accent" type="button" data-focus-goal="' + Fin.escapeHtml(g.id) + '" aria-pressed="true">Modo Foco (Rascunho)</button>'
+        : '<button class="btn btn-sm btn-primary" type="button" data-focus-goal="' + Fin.escapeHtml(g.id) + '">Ativar Modo Foco</button>';
+
+      return (
+        '<article class="goal-card' + (item.isFocusActive ? ' goal-card-focus' : '') + '">' +
+          '<div class="goal-card-head">' +
+            '<div>' +
+              '<h3 class="goal-title">' + Fin.escapeHtml(g.title) + '</h3>' +
+              (g.description ? '<p class="goal-desc">' + Fin.escapeHtml(g.description) + '</p>' : '') +
+            '</div>' +
+            '<div class="goal-badges">' +
+              (item.isFocusActive ? '<span class="badge badge-positive">Foco: Rascunho</span>' : '') +
+              '<span class="badge ' + prioMeta.badgeClass + '">' + prioMeta.label + '</span>' +
+              '<span class="badge ' + statusMeta.badgeClass + '">' + statusMeta.label + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="goal-progress-wrap">' +
+            '<div class="goal-progress-top">' +
+              '<span>Progresso</span>' +
+              '<span>' + p.percentage.toFixed(1).replace('.', ',') + '%</span>' +
+            '</div>' +
+            '<div class="progress-track">' +
+              '<div class="progress-fill fill-' + p.barColor + '" style="width:' + p.progressWidth + '%"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="goal-metrics">' +
+            '<div class="goal-metric-box">' +
+              '<div class="goal-metric-label">Meta</div>' +
+              '<div class="goal-metric-value">' + Fin.formatCents(p.targetCents) + '</div>' +
+            '</div>' +
+            '<div class="goal-metric-box">' +
+              '<div class="goal-metric-label">Economizado</div>' +
+              '<div class="goal-metric-value text-positive">' + Fin.formatCents(p.savedCents) + '</div>' +
+            '</div>' +
+            '<div class="goal-metric-box">' +
+              '<div class="goal-metric-label">Faltam</div>' +
+              '<div class="goal-metric-value">' + Fin.formatCents(p.remainingCents) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="goal-deadline-row">' +
+            '<span>Prazo: <strong>' + Fin.escapeHtml(p.deadlineFormatted) + '</strong></span>' +
+            '<span class="' + (p.isOverdue ? 'text-danger' : 'text-muted') + '">' + Fin.escapeHtml(p.deadlineText) + '</span>' +
+          '</div>' +
+          '<div class="goal-actions">' +
+            focusBtnHtml +
+            '<div class="goal-actions-crud">' +
+              '<button class="btn btn-sm btn-outline" type="button" data-edit-goal="' + Fin.escapeHtml(g.id) + '">Editar</button>' +
+              '<button class="btn btn-sm btn-danger-outline" type="button" data-delete-goal="' + Fin.escapeHtml(g.id) + '">Excluir</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
   /* =========================================================
      Gráficos Canvas Responsivos (Zero Dependências Externas)
      ========================================================= */
@@ -960,6 +1090,18 @@
       navBadge.classList.add('hidden');
     }
 
+    // Badge de Metas no menu lateral
+    var goalsCount = Array.isArray(appState.goals) ? appState.goals.length : 0;
+    var metasBadge = $('nav-metas-badge');
+    if (metasBadge) {
+      if (goalsCount > 0) {
+        metasBadge.textContent = String(goalsCount);
+        metasBadge.classList.remove('hidden');
+      } else {
+        metasBadge.classList.add('hidden');
+      }
+    }
+
     updateDemoUI();
 
     if (activeView === 'dashboard') {
@@ -974,6 +1116,8 @@
       renderTesouraco(analysis);
     } else if (activeView === 'relatorios') {
       renderReports(analysis);
+    } else if (activeView === 'metas') {
+      renderGoals();
     }
 
     renderChartsForActiveView();
@@ -1307,6 +1451,68 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       showToast('Arquivo CSV exportado!');
+    });
+
+    // Metas (Projeto Foco — Fase 2)
+    $('btn-new-goal').addEventListener('click', function () {
+      openGoalModal(null);
+    });
+
+    $('form-goal').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var editId = $('goal-edit-id').value.trim();
+      var validation = Metas.validateGoalInput({
+        title: $('goal-title').value,
+        description: $('goal-description').value,
+        targetAmountRaw: $('goal-target-amount').value,
+        savedAmountRaw: $('goal-saved-amount').value,
+        deadline: $('goal-deadline').value,
+        priority: $('goal-priority').value,
+        status: $('goal-status').value
+      }, { Financeiro: Fin });
+
+      if (!validation.valid) {
+        showFormError('goal-form-error', validation.errors[0]);
+        return;
+      }
+
+      showFormError('goal-form-error', '');
+      Metas.upsertGoal(appState, validation.data, editId || null, { Financeiro: Fin });
+      appState = Storage.saveState(appState);
+      closeModal('goal-modal');
+      showToast(editId ? 'Meta atualizada com sucesso!' : 'Meta criada com sucesso!');
+      renderAll();
+    });
+
+    $('goals-grid').addEventListener('click', function (e) {
+      var focusBtn = e.target.closest('[data-focus-goal]');
+      if (focusBtn) {
+        var focusId = focusBtn.getAttribute('data-focus-goal');
+        var activated = Metas.activateFocusMode(appState, focusId);
+        if (activated) {
+          appState = Storage.saveState(appState);
+          showToast('Modo Foco ativado em rascunho para "' + activated.title + '".');
+          renderAll();
+        }
+        return;
+      }
+
+      var editBtn = e.target.closest('[data-edit-goal]');
+      if (editBtn) {
+        var editId = editBtn.getAttribute('data-edit-goal');
+        var targetGoal = (appState.goals || []).find(function (g) { return g.id === editId; });
+        if (targetGoal) openGoalModal(targetGoal);
+        return;
+      }
+
+      var delBtn = e.target.closest('[data-delete-goal]');
+      if (delBtn) {
+        var delId = delBtn.getAttribute('data-delete-goal');
+        Metas.deleteGoal(appState, delId);
+        appState = Storage.saveState(appState);
+        showToast('Meta excluída.');
+        renderAll();
+      }
     });
 
     // Redesenho responsivo dos gráficos
