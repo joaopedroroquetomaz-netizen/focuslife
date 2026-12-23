@@ -23,7 +23,7 @@
 
   function createDefaultState() {
     return {
-      version: 1,
+      version: 2,
       theme: 'light',
       wallet: {
         initialBalanceCents: 0,
@@ -34,7 +34,9 @@
       },
       transactions: [],
       ceilings: Object.assign({}, DEFAULT_CEILINGS),
-      tesouracoDecisions: {}
+      tesouracoDecisions: {},
+      goals: [],
+      focus: { activeGoalId: null, planStatus: 'inactive', proposedCeilings: {}, approvedCeilings: {}, monthlyContributionCents: 0, requiredMonthlyIncomeCents: 0, calculatedAt: null }
     };
   }
 
@@ -139,6 +141,48 @@
           };
         }
       });
+    }
+
+    // Metas do Projeto Foco: valores monetários armazenados em centavos.
+    if (Array.isArray(raw.goals)) {
+      base.goals = raw.goals.filter(function (goal) {
+        return goal && typeof goal.id === 'string' && typeof goal.title === 'string' &&
+          Number.isInteger(goal.targetAmountCents) && goal.targetAmountCents > 0 &&
+          typeof goal.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(goal.deadline);
+      }).map(function (goal) {
+        var priorities = ['low', 'normal', 'high'];
+        var statuses = ['planned', 'active', 'paused', 'completed'];
+        return {
+          id: goal.id, title: goal.title.slice(0, 70),
+          description: typeof goal.description === 'string' ? goal.description.slice(0, 240) : '',
+          targetAmountCents: goal.targetAmountCents,
+          savedAmountCents: Number.isInteger(goal.savedAmountCents) && goal.savedAmountCents >= 0 ? goal.savedAmountCents : 0,
+          deadline: goal.deadline,
+          priority: priorities.indexOf(goal.priority) >= 0 ? goal.priority : 'normal',
+          status: statuses.indexOf(goal.status) >= 0 ? goal.status : 'planned',
+          createdAt: typeof goal.createdAt === 'string' ? goal.createdAt : new Date().toISOString(),
+          updatedAt: typeof goal.updatedAt === 'string' ? goal.updatedAt : new Date().toISOString()
+        };
+      });
+    }
+
+    // Apenas uma meta pode comandar os tetos do Modo Foco por vez.
+    if (raw.focus && typeof raw.focus === 'object') {
+      var goalIds = base.goals.map(function (goal) { return goal.id; });
+      base.focus.activeGoalId = typeof raw.focus.activeGoalId === 'string' && goalIds.indexOf(raw.focus.activeGoalId) >= 0 ? raw.focus.activeGoalId : null;
+      var statuses = ['inactive', 'draft', 'active'];
+      base.focus.planStatus = statuses.indexOf(raw.focus.planStatus) >= 0 ? raw.focus.planStatus : 'inactive';
+      ['proposedCeilings', 'approvedCeilings'].forEach(function (field) {
+        var values = raw.focus[field];
+        if (values && typeof values === 'object' && !Array.isArray(values)) {
+          Object.keys(values).forEach(function (category) {
+            if (Number.isInteger(values[category]) && values[category] >= 0) base.focus[field][category] = values[category];
+          });
+        }
+      });
+      base.focus.monthlyContributionCents = Number.isInteger(raw.focus.monthlyContributionCents) && raw.focus.monthlyContributionCents >= 0 ? raw.focus.monthlyContributionCents : 0;
+      base.focus.requiredMonthlyIncomeCents = Number.isInteger(raw.focus.requiredMonthlyIncomeCents) && raw.focus.requiredMonthlyIncomeCents >= 0 ? raw.focus.requiredMonthlyIncomeCents : 0;
+      base.focus.calculatedAt = typeof raw.focus.calculatedAt === 'string' ? raw.focus.calculatedAt : null;
     }
 
     return base;
